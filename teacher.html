@@ -1,4 +1,4 @@
-<!-- 파일명: teacher.html | @version 1.3.0 -->
+<!-- 파일명: teacher.html | @version 1.3.1 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <!--
   혜원 체육의 날 — 담임교사 학급 관리 (교사용, GitHub Pages)
-  @version 1.3.0
+  @version 1.3.1
+  [1.3.1] 배경 그림(처음 화면과 같은 bg_wide·bg_tall, 흰 막).
   [1.3.0] 코드 입력을 OTP 칸 5개로 — 반 대표 코드는 다 채우면 바로 들어가기, 마스터 코드(4자리)는 반 선택과 상관없이 넣고 «들어가기». 틀리면 칸 비우기.
   [1.2.0] 이름 «담임 확인» → «담임교사 학급 관리». 들어가는 화면에 교표 크게, 머리글에도 교표. 위 탭은 누르면 초록(종목 단추 파랑과 구분).
   [1.1.0] 학생 타일 아래에 그 학생이 맡은 종목 꼬리표(고르는 중인 것도 바로 반영).
@@ -22,6 +23,11 @@
 :root{--blue:#1d4ed8;--blue-d:#173ea9;--blue-t:#e8eefc;--ok:#16884f;--ok-t:#e6f5ec;--warn:#b45a09;--warn-t:#fff3e2;--danger:#d63a48;--danger-t:#fdecee;
   --ink:#17211b;--ink2:#2b3a30;--muted:#55645a;--muted2:#7d8a80;--line:#e3e8e3;--line2:#d7ded8;--bg:#f5f7f4}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(img/bg_wide.webp) center/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(245,247,244,.72),rgba(245,247,244,.86) 45%,rgba(245,247,244,.92))}
+@media (orientation:portrait){body::before{background-image:url(img/bg_tall.webp)}}
+body{position:relative;z-index:0}
+
 body{font-family:Pretendard,-apple-system,system-ui,sans-serif;color:var(--ink);font-size:14.5px;line-height:1.5}
 button,input{font-family:inherit}
 .loading{color:var(--muted2);text-align:center;padding:80px 16px}
@@ -147,7 +153,7 @@ label.btn input{display:none}
 <div class="lb" id="lb"><b id="lbT"></b><button id="lbX">닫기</button><img id="lbI" alt=""></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxLj-YCN1PJIQ5r4KnbaLyeCD997tRVkZoKJQ9Y-Fan75w4xx-4YJjUGsMZ-binoVeN/exec';
-const PAGE_VERSION='1.3.0',PAGE_DEPLOYED='2026-11-29 22:41';
+const PAGE_VERSION='1.3.1',PAGE_DEPLOYED='2026-11-29 22:42';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function get(a,q){const r=await fetch(API+'?a='+a+(q?'&'+new URLSearchParams(q):''));return r.json();}
