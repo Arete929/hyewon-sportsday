@@ -1,4 +1,4 @@
-<!-- 파일명: teacher.html | @version 1.2.0 -->
+<!-- 파일명: teacher.html | @version 1.3.0 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <!--
   혜원 체육의 날 — 담임교사 학급 관리 (교사용, GitHub Pages)
-  @version 1.2.0
+  @version 1.3.0
+  [1.3.0] 코드 입력을 OTP 칸 5개로 — 반 대표 코드는 다 채우면 바로 들어가기, 마스터 코드(4자리)는 반 선택과 상관없이 넣고 «들어가기». 틀리면 칸 비우기.
   [1.2.0] 이름 «담임 확인» → «담임교사 학급 관리». 들어가는 화면에 교표 크게, 머리글에도 교표. 위 탭은 누르면 초록(종목 단추 파랑과 구분).
   [1.1.0] 학생 타일 아래에 그 학생이 맡은 종목 꼬리표(고르는 중인 것도 바로 반영).
   [1.0.0] 반 대표 코드로 들어오면 그 반 담임(그 반만 편집, 다른 반은 보기만), 체육교사 마스터 코드로 들어오면 모든 반 편집.
@@ -112,6 +113,10 @@ label.btn input{display:none}
 .cls{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .cls button{height:42px;border-radius:10px;border:1.5px solid var(--line2);background:#fff;font-weight:800;color:var(--ink2);cursor:pointer;font-size:15px}
 .cls button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.otp{display:flex;justify-content:center;gap:8px;margin:16px 0 14px}
+.otp input{flex:0 1 58px;min-width:0;width:auto;height:62px;padding:0;text-align:center;font-size:28px;font-weight:900;border:1.5px solid var(--line2);border-radius:14px;background:#fff;color:var(--ink);outline:none;font-family:inherit;font-variant-numeric:tabular-nums}
+.otp input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-t)}.otp input.f{border-color:var(--blue);background:var(--blue-t)}
+.otpl{text-align:center;font-size:12.5px;color:var(--muted2);font-weight:700;margin-top:6px}
 .codein{display:block;width:100%;height:56px;border:1.5px solid var(--line2);border-radius:14px;text-align:center;font-size:26px;font-weight:900;letter-spacing:.3em;margin:14px 0;font-variant-numeric:tabular-nums}
 .codein:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-t)}
 .big2{display:block;width:100%;height:52px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
@@ -142,7 +147,7 @@ label.btn input{display:none}
 <div class="lb" id="lb"><b id="lbT"></b><button id="lbX">닫기</button><img id="lbI" alt=""></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxLj-YCN1PJIQ5r4KnbaLyeCD997tRVkZoKJQ9Y-Fan75w4xx-4YJjUGsMZ-binoVeN/exec';
-const PAGE_VERSION='1.2.0',PAGE_DEPLOYED='2026-11-29 22:36';
+const PAGE_VERSION='1.3.0',PAGE_DEPLOYED='2026-11-29 22:41';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function get(a,q){const r=await fetch(API+'?a='+a+(q?'&'+new URLSearchParams(q):''));return r.json();}
@@ -175,17 +180,27 @@ async function vGate(msg){
   const cn=g=>Math.max(1,Math.min(5,+((S.B.classN||{})[g])||5));
   $('#app').innerHTML=`<div class="gate"><img class="mk" src="img/logo.webp" alt="혜원여자중학교 교표" width="96" height="96"><small class="yr">${esc(S.B.year||'')} 혜원 체육의 날</small><h2>담임교사 학급 관리</h2><p>우리 반을 고르고 반 대표 코드를 넣어 주세요. 우리 반은 고칠 수 있고, 다른 반은 볼 수 있어요.</p>
     ${[1,2,3].map(g=>`<div class="gg"><b>${g}학년</b><div class="cls">${Array.from({length:cn(g)},(_,i)=>g+'-'+(i+1)).map(k=>`<button data-k="${k}" class="${S.gk===k?'on':''}">${k}</button>`).join('')}</div></div>`).join('')}
-    <input class="codein" id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="코드" maxlength="8">
+    <div class="otpl">반 대표 코드 5자리</div>
+    <div class="otp" id="otp" role="group" aria-label="코드">${Array.from({length:5},(_,i)=>`<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="${i+1}번째 숫자">`).join('')}</div><input type="hidden" id="code">
     <button class="big2" id="go">${S.gk?S.gk+' 반으로 들어가기':'들어가기'}</button><div class="err" id="err">${esc(msg||'')}</div>
-    <div class="hint">체육 선생님은 반을 고르지 않고 마스터 코드만 넣으면 돼요.</div>${foot()}</div>`;
-  $('#app').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.gk=S.gk===b.dataset.k?'':b.dataset.k;const v=$('#code').value;vGate();$('#code').value=v;$('#code').focus();});
+    <div class="hint">체육 선생님은 반과 상관없이 마스터 코드 4자리를 넣고 «들어가기»를 누르면 돼요.</div>${foot()}</div>`;
+  $('#app').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.gk=S.gk===b.dataset.k?'':b.dataset.k;const v=$('#code').value;vGate();if(v)fillQ(v);});
+  /* OTP 칸 — 한 칸에 숫자 하나, 다 채우면 바로 들어가기 · 붙여넣기는 칸마다 나눠 담김 */
+  const bx=[...$('#otp').querySelectorAll('input')],sync=()=>{$('#code').value=bx.map(x=>x.value).join('');};
+  const fill=(i,t)=>{t=String(t).replace(/\D/g,'');for(let k=0;k<t.length&&i+k<bx.length;k++){bx[i+k].value=t[k];bx[i+k].classList.add('f');}sync();const nx=bx.find(x=>!x.value);if(nx)nx.focus();else{bx[bx.length-1].focus();go();}};
+  bx.forEach((b,i)=>{b.oninput=()=>{const v=b.value.replace(/\D/g,'');b.value='';b.classList.remove('f');if(v)fill(i,v);else sync();$('#err').textContent='';};
+    b.onkeydown=e=>{if(e.key==='Backspace'&&!b.value&&bx[i-1]){e.preventDefault();bx[i-1].value='';bx[i-1].classList.remove('f');bx[i-1].focus();sync();}
+      if(e.key==='ArrowLeft'&&bx[i-1])bx[i-1].focus();if(e.key==='ArrowRight'&&bx[i+1])bx[i+1].focus();if(e.key==='Enter')go();};
+    b.onpaste=e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(t){e.preventDefault();fill(i,t);}};});
+  window.fillQ=t=>{t=String(t);t.split('').forEach((d,k)=>{if(bx[k]){bx[k].value=d;bx[k].classList.add('f');}});sync();const nx=bx.find(x=>!x.value);(nx||bx[bx.length-1]).focus();};
+  const clr=()=>{bx.forEach(x=>{x.value='';x.classList.remove('f');});sync();bx[0].focus();};
   const go=async()=>{const code=$('#code').value.replace(/\D/g,'');if(!code){$('#err').textContent='코드를 넣어 주세요.';return;}
     $('#go').disabled=true;$('#go').textContent='확인 중…';
-    try{const r=await post({a:'tLogin',key:S.gk,code});if(!r.ok){$('#go').disabled=false;$('#go').textContent=S.gk?S.gk+' 반으로 들어가기':'들어가기';$('#err').textContent=r.msg;return;}
+    try{const r=await post({a:'tLogin',key:S.gk,code});if(!r.ok){$('#go').disabled=false;$('#go').textContent=S.gk?S.gk+' 반으로 들어가기':'들어가기';$('#err').textContent=r.msg;clr();return;}
       S.auth={key:S.gk,code};ss.set('sdt',S.auth);S.d=r;S.sel=r.me.key||r.classes[0].key;S.tab='cls';vMain();}
     catch(e){$('#go').disabled=false;$('#go').textContent='들어가기';$('#err').textContent='연결이 안 돼요. 다시 눌러 주세요.';}};
-  $('#go').onclick=go;$('#code').onkeydown=e=>{if(e.key==='Enter')go();};
-  setTimeout(()=>$('#code')&&$('#code').focus(),50);
+  $('#go').onclick=go;
+  setTimeout(()=>bx[0]&&bx[0].focus(),50);
 }
 
 /* ─ 본 화면 ─ */
