@@ -1,4 +1,4 @@
-<!-- 파일명: banti.html | @version 1.4.3 -->
+<!-- 파일명: banti.html | @version 1.5.0 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <!--
   혜원 체육의 날 — 반티 사진 올리기 (학생용, GitHub Pages)
-  @version 1.4.3
+  @version 1.5.0
+  [1.5.0] 첫 화면에서 반을 고르면 바로 아래에 초대 코드(OTP) 칸 — «계속» 단추와 다음 화면을 거치지 않는다.
   [1.4.3] 머리글에 교표, 제목 글자 크게(26px).
   [1.4.2] 배경 그림(처음 화면과 같은 bg_wide·bg_tall, 흰 막).
   [1.4.1] 종목별 선수 등록 — 버튼만 두고 누르면 «종목 선정은 추후 안내됩니다»(PL_SOON).
@@ -76,6 +77,7 @@ button,input{font-family:inherit}
 @keyframes blink{50%{opacity:0}}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .msg{text-align:center;font-size:13.5px;min-height:20px;margin-bottom:12px;color:var(--muted2)}
+.pcode{background:#fff;border:2px solid var(--blue);border-radius:16px;padding:16px 12px 4px;margin-top:2px}.pcode .msg{margin-bottom:8px}
 .msg.err{color:var(--danger);font-weight:700}
 /* 사진 */
 .ph{aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#e9ede9;display:grid;place-items:center;color:var(--muted2);font-weight:700;margin-bottom:10px;position:relative}
@@ -147,7 +149,7 @@ label.big input{display:none}
 <div class="app">
   <div class="top"><img class="mk" src="img/logo.webp" alt="혜원여자중학교 교표" width="58" height="58"><div><small id="yr">혜원 체육의 날</small><h1 id="htitle">반티·선수 등록</h1></div></div>
   <div class="pad" id="main"><div class="loading">불러오는 중…</div></div>
-  <footer class="vf"><span id="ft">반티·선수 등록</span> · v1.4.3 · 배포 <span id="dep">2026-11-29 22:47</span> (KST)<br>ⓒKIMJINHO</footer>
+  <footer class="vf"><span id="ft">반티·선수 등록</span> · v1.5.0 · 배포 <span id="dep">2026-11-29 22:53</span> (KST)<br>ⓒKIMJINHO</footer>
 </div>
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true"><p id="dlgMsg"></p><div class="acts"><button class="no" id="dlgNo">취소</button><button class="ok" id="dlgOk">확인</button></div></div></div>
 <div class="toast" id="toast"></div>
@@ -187,22 +189,21 @@ function vPick(){
   const h=[3,2,1].map(g=>{const st=B.grades[g]||{state:'end'},c=CHIP[st.state]||CHIP.end;
     return `<div class="gcard"><div class="gh"><b>${g}학년</b><span class="chip ${c[0]}">${c[1]}</span></div><p class="when">${esc(whenText(st))}</p>
       <div class="cls">${Array.from({length:Math.min(5,Math.max(1,+((B.classN||{})[g])||5))},(_,i)=>i+1).map(n=>{const k=g+'-'+n;return `<button data-k="${k}" class="${S.key===k?'on':''}">${n}반${B.done[k]?'<span class="ck">✓</span>':''}</button>`}).join('')}</div></div>`}).join('');
-  const sel=!!S.key;
-  $('#main').innerHTML=h+`<button class="big" id="go" ${sel?'':'disabled'}>${sel?S.key+' 반으로 계속':'우리 반을 눌러 주세요'}</button><p class="note">✓ 표시는 반티 사진을 이미 올린 반이에요<br>코드로 들어가면 반티 사진과 종목별 선수 등록을 할 수 있어요</p>`;
-  $('#main').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.key=b.dataset.k;vPick();});
-  $('#go').onclick=()=>{S.code='';vCode();};
+  const sel=!!S.key,n=sel?(B.codeLen[S.key]||5):5;
+  /* 반을 고르면 바로 아래에 초대 코드 칸 — 다 넣으면 저절로 확인 */
+  const code=sel?`<div class="pcode" id="pcode"><p class="otpT">${S.key} 반 초대 코드</p><p class="otpS">선생님께 받은 숫자 ${n}자리</p>${otpHTML(n)}<div class="msg" id="msg">다 넣으면 저절로 확인해요</div></div>`
+    :`<button class="big" disabled>우리 반을 눌러 주세요</button>`;
+  $('#main').innerHTML=h+code+`<p class="note">✓ 표시는 반티 사진을 이미 올린 반이에요<br>코드로 들어가면 반티 사진과 종목별 선수 등록을 할 수 있어요</p>`;
+  $('#main').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const was=S.key;S.key=b.dataset.k;S.code='';vPick();if(was!==S.key){const p=$('#pcode');if(p)p.scrollIntoView({behavior:'smooth',block:'center'});}});
+  if(sel)bindOtp(n);
 }
 function who(btn){const st=B.grades[S.key[0]]||{};
   const sub=!S.d?whenText(st):S.mode==='banti'?'반티: '+whenText(st):S.mode==='players'?(S.d.repOpen?'선수 등록 열림':'선수 등록 마감'):'할 일을 골라 주세요';
   return `<div class="who"><div class="k">${S.key}</div><div><b>${S.key[0]}학년 ${S.key[2]}반</b><p>${esc(sub)}</p></div><button id="back">${btn}</button></div>`;}
 
 /* ② 초대 코드 — 그 반 코드 자리수만큼 칸. 진짜 입력칸 하나를 칸들 위에 투명하게 덮는다(붙여넣기·자동완성도 된다) */
-function vCode(msg){
-  const n=B.codeLen[S.key]||5;
-  $('#main').innerHTML=who('반 바꾸기')+`<p class="otpT">초대 코드를 넣어 주세요</p><p class="otpS">선생님께 받은 숫자 ${n}자리</p>
-    <div class="otp" id="otp">${'<span></span>'.repeat(n)}<input id="oi" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="${n}" aria-label="초대 코드 ${n}자리"></div>
-    <div class="msg ${msg?'err':''}" id="msg">${esc(msg||'다 넣으면 저절로 확인해요')}</div>`;
-  $('#back').onclick=()=>{S.key='';ss.del('sdb');vPick();};
+const otpHTML=n=>`<div class="otp" id="otp">${'<span></span>'.repeat(n)}<input id="oi" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="${n}" aria-label="초대 코드 ${n}자리"></div>`;
+function bindOtp(n){
   const box=$('#otp'),inp=$('#oi'),sp=[...box.querySelectorAll('span')];
   let busy=false;
   const paint=()=>{const v=inp.value;sp.forEach((s,i)=>{s.textContent=v[i]||'';s.classList.toggle('f',!!v[i]);s.classList.toggle('cur',i===Math.min(v.length,n-1)&&(v.length<n));});};
@@ -213,7 +214,7 @@ function vCode(msg){
         S.code=inp.value;S.d=r;S.fresh=false;S.pick=null;S.mode='';S.pfresh=false;ss.set('sdb',{key:S.key,code:S.code});inp.blur();vMain();}
       catch(e){busy=false;$('#msg').className='msg err';$('#msg').textContent='연결이 안 돼요. 다시 넣어 주세요.';inp.value='';paint();}}};
   inp.onfocus=()=>{box.classList.add('focus');paint();};inp.onblur=()=>box.classList.remove('focus');
-  paint();setTimeout(()=>inp.focus(),60);
+  paint();setTimeout(()=>inp.focus({preventScroll:true}),60);
 }
 
 /* ③ 사진 올리기 */
