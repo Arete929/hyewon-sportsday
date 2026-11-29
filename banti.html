@@ -1,4 +1,4 @@
-<!-- 파일명: banti.html | @version 1.5.4 -->
+<!-- 파일명: banti.html | @version 1.5.5 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <!--
   혜원 체육의 날 — 반티 사진 올리기 (학생용, GitHub Pages)
-  @version 1.5.4
+  @version 1.5.5
+  [1.5.5] 반티 올리기 마감 화면에도 «반드시 해당 학년 체육 선생님을 통해서 등록해야 합니다.» 빨간 띠.
   [1.5.4] 안내에서 «1학년 기간이 끝난 뒤 … 순위는 가장 마지막» 문장 삭제.
   [1.5.3] 강조 문구 «반드시 해당 학년 체육 선생님을 통해서 등록해야 합니다.»(빨간 띠 한 줄).
   [1.5.2] 맨 위 안내: 기간이 지나면 «반드시 체육 선생님을 통해서 등록»을 빨간 띠로 강조.
@@ -95,6 +96,7 @@ label.big input{display:none}
 .tip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:12px}
 .closed{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--muted)}
 .closed b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.closed .pe{display:block;margin-top:10px;font-weight:900;font-size:14px;color:#fff;background:#d63a48;border-radius:10px;padding:8px 10px}
 .vf{text-align:center;color:var(--muted2);font-size:11.5px;line-height:1.7;padding:22px 0 18px}
 .ov{position:fixed;inset:0;background:rgba(15,25,18,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
 .ov.show{display:flex}
@@ -152,7 +154,7 @@ label.big input{display:none}
 <div class="app">
   <div class="top"><img class="mk" src="img/logo.webp" alt="혜원여자중학교 교표" width="58" height="58"><div><small id="yr">혜원 체육의 날</small><h1 id="htitle">반티·선수 등록</h1></div></div>
   <div class="pad" id="main"><div class="loading">불러오는 중…</div></div>
-  <footer class="vf"><span id="ft">반티·선수 등록</span> · v1.5.4 · 배포 <span id="dep">2026-11-29 23:17</span> (KST)<br>ⓒKIMJINHO</footer>
+  <footer class="vf"><span id="ft">반티·선수 등록</span> · v1.5.5 · 배포 <span id="dep">2026-11-29 23:24</span> (KST)<br>ⓒKIMJINHO</footer>
 </div>
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true"><p id="dlgMsg"></p><div class="acts"><button class="no" id="dlgNo">취소</button><button class="ok" id="dlgOk">확인</button></div></div></div>
 <div class="toast" id="toast"></div>
@@ -235,7 +237,7 @@ function vUp(){
     <div class="bar" id="bar"><i></i></div>
     <div class="savedat ${S.fresh?'ok':''}">${d.banti.time?(S.fresh?'✅ 저장됨 · ':'마지막 저장 · ')+esc(d.banti.time):''}</div>
     ${open?`<label class="big">${has?'사진 바꾸기':'사진 올리기'}<input type="file" accept="image/*" id="bf"></label>`
-      :`<div class="closed"><b>${d.state==='soon'?'아직 올릴 시간이 아니에요':'반티 올리기가 마감되었어요'}</b>${esc(whenText(B.grades[S.key[0]]||{}))}</div>`}
+      :`<div class="closed"><b>${d.state==='soon'?'아직 올릴 시간이 아니에요':'반티 올리기가 마감되었어요'}</b>${esc(whenText(B.grades[S.key[0]]||{}))}${d.state==='soon'?'':'<strong class="pe">반드시 해당 학년 체육 선생님을 통해서 등록해야 합니다.</strong>'}</div>`}
     <div class="tip">• 반티 앞면이 잘 보이는 사진 1장<br>• 다시 올리면 앞 사진은 바뀌어요(마감 전까지)<br>• 큰 사진은 저절로 줄여서 올려요</div>`;
   bindMain();
   if(has)photo(d.banti.fid).then(s=>{const p=$('#ph');if(p&&s)p.innerHTML=`<em>지금 올라간 반티</em><img alt="${esc(S.key)} 반티" src="${s}">`;else if(p)p.innerHTML='<span>사진을 불러오지 못했어요</span>';});
