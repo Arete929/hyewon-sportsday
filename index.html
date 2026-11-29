@@ -1,4 +1,4 @@
-<!-- 파일명: index.html | @version 3.8.0 — 학생 배부용 사이트: 홈·시간표·선수 명단·종목 설명(rules.html)·점수판·대진표(하단 탭)·반티 모아 보기·응원 음원 추천 -->
+<!-- 파일명: index.html | @version 3.8.1 — 학생 배부용 사이트: 홈·시간표·선수 명단·종목 설명(rules.html)·점수판·대진표(하단 탭)·반티 모아 보기·응원 음원 추천 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -306,7 +306,7 @@ button,input{font-family:inherit}
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbxLj-YCN1PJIQ5r4KnbaLyeCD997tRVkZoKJQ9Y-Fan75w4xx-4YJjUGsMZ-binoVeN/exec';
-const PAGE_VERSION='3.8.0', PAGE_DEPLOYED='2026-11-29 21:57';
+const PAGE_VERSION='3.8.1', PAGE_DEPLOYED='2026-11-29 22:00';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -437,7 +437,7 @@ function vTime(){
 /* ═══ 점수판 · 대진표 ═══ */
 async function refresh(){try{const r=await get('boot');if(r.ok){B=r;if(TAB==='score'&&SCO==='score')vScore();}}catch(e){}}
 function vScore(){
-  const seg=`<div class="seg" style="margin:0;border-radius:0;padding:6px 16px 8px;background:#121a15"><button data-c="score" class="${SCO==='score'?'on':''}" style="${SCO==='score'?'':'color:#a9b4ac'}">점수</button><button data-c="bracket" class="${SCO==='bracket'?'on':''}" style="${SCO==='bracket'?'':'color:#a9b4ac'}">대진표</button></div>`;
+  const seg='<div style="height:8px;background:#121a15"></div>';   /* 점수·대진표 전환은 하단 메뉴에서 */
   const bindC=()=>$('#app').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>go(b.dataset.c==='bracket'?'bracket':'score'));
   const my=MYK||'';
   if(SCO==='bracket'){
