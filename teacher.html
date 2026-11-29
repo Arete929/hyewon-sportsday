@@ -1,4 +1,4 @@
-<!-- 파일명: teacher.html | @version 1.3.1 -->
+<!-- 파일명: teacher.html | @version 1.3.2 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <!--
   혜원 체육의 날 — 담임교사 학급 관리 (교사용, GitHub Pages)
-  @version 1.3.1
+  @version 1.3.2
+  [1.3.2] 반 대표 코드로는 학년 반티 기간에만 «사진 올리기» 단추(기간 밖이면 안내 글). 마스터 코드는 언제나.
   [1.3.1] 배경 그림(처음 화면과 같은 bg_wide·bg_tall, 흰 막).
   [1.3.0] 코드 입력을 OTP 칸 5개로 — 반 대표 코드는 다 채우면 바로 들어가기, 마스터 코드(4자리)는 반 선택과 상관없이 넣고 «들어가기». 틀리면 칸 비우기.
   [1.2.0] 이름 «담임 확인» → «담임교사 학급 관리». 들어가는 화면에 교표 크게, 머리글에도 교표. 위 탭은 누르면 초록(종목 단추 파랑과 구분).
@@ -153,7 +154,7 @@ label.btn input{display:none}
 <div class="lb" id="lb"><b id="lbT"></b><button id="lbX">닫기</button><img id="lbI" alt=""></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxLj-YCN1PJIQ5r4KnbaLyeCD997tRVkZoKJQ9Y-Fan75w4xx-4YJjUGsMZ-binoVeN/exec';
-const PAGE_VERSION='1.3.1',PAGE_DEPLOYED='2026-11-29 22:42';
+const PAGE_VERSION='1.3.2',PAGE_DEPLOYED='2026-11-29 23:10';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function get(a,q){const r=await fetch(API+'?a='+a+(q?'&'+new URLSearchParams(q):''));return r.json();}
@@ -170,6 +171,7 @@ const PH={};
 async function photo(fid,size){if(!fid)return null;const ck=fid+(size||'');if(PH[ck])return PH[ck];
   try{const r=await get('photo',{fid,size:size||'w480'});if(r.ok){PH[ck]=`data:${r.mime};base64,${r.base64}`;return PH[ck];}}catch(e){}return null;}
 function shrink(file,max=1400){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.86).split(',')[1]);};im.onerror=()=>rej(new Error('사진을 읽지 못했어요.'));im.src=fr.result;};fr.readAsDataURL(file);});}
+const wfmt=v=>{const m=String(v||'').match(/^\d{4}-(\d{2})-(\d{2})T(\d{2}:\d{2})/);return m?(+m[1])+'/'+(+m[2])+' '+m[3]:'';};
 const foot=()=>`<div class="vf"><span id="ft">담임교사 학급 관리</span> · v${PAGE_VERSION} · 배포 ${PAGE_DEPLOYED} (KST)<br>ⓒKIMJINHO</div>`;
 
 /* 상태 */
@@ -241,7 +243,8 @@ function vCls(){
     ${ed?'':'<div class="ro-note">다른 반은 보기만 할 수 있어요. 고칠 게 있으면 그 반 담임 선생님이나 체육 선생님께 알려 주세요.</div>'}
     <div class="dg2"><div><h4>반티 사진 ${c.banti.fid?'<span class="tag ed">올림</span>':'<span class="tag ro">아직</span>'}</h4>
       <div class="big ${c.banti.fid?'':'none'}" id="bimg">${c.banti.fid?'불러오는 중…':'아직 안 올렸어요'}</div>
-      ${ed?`<div class="row"><label class="btn">${c.banti.fid?'사진 바꾸기':'사진 올리기'}<input type="file" accept="image/*" id="bfile"></label></div>`:''}
+      ${ed&&c.bOk!==false?`<div class="row"><label class="btn">${c.banti.fid?'사진 바꾸기':'사진 올리기'}<input type="file" accept="image/*" id="bfile"></label></div>`:''}
+      ${ed&&c.bOk===false?`<div class="ro-note">${(c.bWin||{}).state==='soon'?'반티 올리기는 '+esc(wfmt((c.bWin||{}).from))+'부터예요.':'반티 올리기 기간이 끝났어요. 체육 선생님께 알려 주세요.'}</div>`:''}
       ${c.banti.fid?savedTxt(c.banti.t,c.banti.by,S.fresh==='b'+c.key):''}</div>
     <div><h4>종목 선수</h4>
       <div class="evs">${evs.map(e=>{const n=(e.key===ev.key?P:(c.players[e.key]||[])).length,qq=qOf(e,c.key);return `<button data-e="${e.key}" class="${e.key===ev.key?'on':''} ${n>=qq?'full':''}">${esc(e.name)}<em>${n}/${qq}</em></button>`;}).join('')}</div>
@@ -287,7 +290,7 @@ function vGal(){
       <div class="gim ${c.banti.fid?'':'none'}" data-g="${c.key}">${c.banti.fid?'':'아직 안 올렸어요'}</div>
       <div class="gcap"><b>${c.key}</b><small>${esc(c.teacher||'')}${c.teacher?' T':''}</small>${c.banti.fid?'<span class="tag ed">올림</span>':'<span class="tag ro">아직</span>'}</div>
       <div class="gmeta">${c.banti.fid?esc(String(c.banti.t).slice(5,16))+(c.banti.by?' · '+esc(c.banti.by):''):'—'}</div>
-      ${c.edit?`<button class="btn line" data-go="${c.key}">${c.banti.fid?'사진 바꾸기':'사진 올리기'}</button>`:''}</div>`).join('')}</div>`).join('')}</div></section>`;
+      ${c.edit&&c.bOk!==false?`<button class="btn line" data-go="${c.key}">${c.banti.fid?'사진 바꾸기':'사진 올리기'}</button>`:''}</div>`).join('')}</div>`).join('')}</div></section>`;
   $('#body').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.go;S.tab='cls';S.pick=null;vMain();});
   cs.filter(c=>c.banti.fid).forEach(c=>photo(c.banti.fid,'w480').then(u=>{const el=$(`.gim[data-g="${c.key}"]`);if(!el)return;if(u){el.innerHTML=`<img alt="${c.key} 반티" src="${u}">`;el.onclick=()=>big(c.key,c.banti.fid);}else el.textContent='불러오지 못했어요';}));
 }
