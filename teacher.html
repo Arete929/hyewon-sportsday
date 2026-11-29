@@ -1,15 +1,17 @@
-<!-- 파일명: teacher.html | @version 1.1.0 -->
+<!-- 파일명: teacher.html | @version 1.2.0 -->
 <!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d4ed8">
-<title>담임 확인</title>
+<title>담임교사 학급 관리</title>
+<link rel="icon" href="img/logo64.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <!--
-  혜원 체육의 날 — 담임 확인 (교사용, GitHub Pages)
-  @version 1.1.0
+  혜원 체육의 날 — 담임교사 학급 관리 (교사용, GitHub Pages)
+  @version 1.2.0
+  [1.2.0] 이름 «담임 확인» → «담임교사 학급 관리». 들어가는 화면에 교표 크게, 머리글에도 교표. 위 탭은 누르면 초록(종목 단추 파랑과 구분).
   [1.1.0] 학생 타일 아래에 그 학생이 맡은 종목 꼬리표(고르는 중인 것도 바로 반영).
   [1.0.0] 반 대표 코드로 들어오면 그 반 담임(그 반만 편집, 다른 반은 보기만), 체육교사 마스터 코드로 들어오면 모든 반 편집.
           반별 자세히(반티 사진·종목 선수) · 반티 모아 보기(15개 반) · 선수 현황 표. 저장하면 시각과 저장한 사람을 보여 준다.
@@ -33,7 +35,8 @@ button,input{font-family:inherit}
 main{max-width:1400px;margin:0 auto;padding:16px 24px 30px}
 .tabs{display:flex;gap:6px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
 .tabs button{height:38px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line2);background:#fff;font-weight:800;font-size:14px;color:var(--muted);cursor:pointer}
-.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tabs button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.tabs button:active,.evs button:active,.cb:active,.cls button:active{transform:scale(.96)}
 .tabs .lnk{margin-left:auto}
 .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .ph{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}.ph h3{margin:0;font-size:16px}.ph span{color:var(--muted);font-size:12.5px}
@@ -102,7 +105,9 @@ label.btn input{display:none}
 .sum tr.mine td{background:#f2fbf5}.sum td.sv{font-size:12px;color:var(--muted);text-align:left}
 /* 입장 */
 .gate{max-width:460px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
-.gate h2{margin:0 0 4px;font-size:20px}.gate p{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.gate .mk{display:block;width:96px;height:96px;margin:4px auto 10px;filter:drop-shadow(0 4px 10px rgba(20,40,30,.18))}.gate .yr{display:block;text-align:center;color:var(--blue);font-weight:800;font-size:13px}
+.gate h2{margin:0 0 6px;font-size:22px;text-align:center}.gate h2+p{text-align:center}
+.top .mk{width:46px;height:46px;flex:none}.gate p{margin:0 0 14px;color:var(--muted);font-size:13.5px}
 .gg{margin-bottom:8px}.gg b{font-size:12.5px;color:var(--muted2);display:block;margin-bottom:4px}
 .cls{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .cls button{height:42px;border-radius:10px;border:1.5px solid var(--line2);background:#fff;font-weight:800;color:var(--ink2);cursor:pointer;font-size:15px}
@@ -137,7 +142,7 @@ label.btn input{display:none}
 <div class="lb" id="lb"><b id="lbT"></b><button id="lbX">닫기</button><img id="lbI" alt=""></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxLj-YCN1PJIQ5r4KnbaLyeCD997tRVkZoKJQ9Y-Fan75w4xx-4YJjUGsMZ-binoVeN/exec';
-const PAGE_VERSION='1.1.0',PAGE_DEPLOYED='2026-11-27 10:58';
+const PAGE_VERSION='1.2.0',PAGE_DEPLOYED='2026-11-29 22:36';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function get(a,q){const r=await fetch(API+'?a='+a+(q?'&'+new URLSearchParams(q):''));return r.json();}
@@ -154,7 +159,7 @@ const PH={};
 async function photo(fid,size){if(!fid)return null;const ck=fid+(size||'');if(PH[ck])return PH[ck];
   try{const r=await get('photo',{fid,size:size||'w480'});if(r.ok){PH[ck]=`data:${r.mime};base64,${r.base64}`;return PH[ck];}}catch(e){}return null;}
 function shrink(file,max=1400){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.86).split(',')[1]);};im.onerror=()=>rej(new Error('사진을 읽지 못했어요.'));im.src=fr.result;};fr.readAsDataURL(file);});}
-const foot=()=>`<div class="vf"><span id="ft">담임 확인</span> · v${PAGE_VERSION} · 배포 ${PAGE_DEPLOYED} (KST)<br>ⓒKIMJINHO</div>`;
+const foot=()=>`<div class="vf"><span id="ft">담임교사 학급 관리</span> · v${PAGE_VERSION} · 배포 ${PAGE_DEPLOYED} (KST)<br>ⓒKIMJINHO</div>`;
 
 /* 상태 */
 const S={auth:ss.get('sdt')||null,d:null,tab:'cls',sel:'',ev:'',pick:null,fresh:'',B:null,gk:''};
@@ -168,7 +173,7 @@ const savedTxt=(t,by,fresh)=>t?`<div class="saved ${fresh?'ok':''}">${fresh?'✅
 async function vGate(msg){
   if(!S.B){try{S.B=await get('bantiBoot');}catch(e){$('#app').innerHTML='<div class="loading">연결이 안 돼요. 잠시 뒤 새로고침해 주세요.</div>';return;}}
   const cn=g=>Math.max(1,Math.min(5,+((S.B.classN||{})[g])||5));
-  $('#app').innerHTML=`<div class="gate"><h2>담임 선생님 확인</h2><p>우리 반을 고르고 반 대표 코드를 넣어 주세요. 우리 반은 고칠 수 있고, 다른 반은 볼 수 있어요.</p>
+  $('#app').innerHTML=`<div class="gate"><img class="mk" src="img/logo.webp" alt="혜원여자중학교 교표" width="96" height="96"><small class="yr">${esc(S.B.year||'')} 혜원 체육의 날</small><h2>담임교사 학급 관리</h2><p>우리 반을 고르고 반 대표 코드를 넣어 주세요. 우리 반은 고칠 수 있고, 다른 반은 볼 수 있어요.</p>
     ${[1,2,3].map(g=>`<div class="gg"><b>${g}학년</b><div class="cls">${Array.from({length:cn(g)},(_,i)=>g+'-'+(i+1)).map(k=>`<button data-k="${k}" class="${S.gk===k?'on':''}">${k}</button>`).join('')}</div></div>`).join('')}
     <input class="codein" id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="코드" maxlength="8">
     <button class="big2" id="go">${S.gk?S.gk+' 반으로 들어가기':'들어가기'}</button><div class="err" id="err">${esc(msg||'')}</div>
@@ -186,7 +191,7 @@ async function vGate(msg){
 /* ─ 본 화면 ─ */
 function vMain(){
   const d=S.d,me=d.me,ms=me.role==='master';
-  $('#app').innerHTML=`<header class="top"><div class="t"><small>${esc(d.year)} 혜원 체육의 날</small><b id="apptitle">담임 확인</b><span class="ver">v${PAGE_VERSION}</span></div>
+  $('#app').innerHTML=`<header class="top"><img class="mk" src="img/logo.webp" alt="혜원여자중학교 교표" width="46" height="46"><div class="t"><small>${esc(d.year)} 혜원 체육의 날</small><b id="apptitle">담임교사 학급 관리</b><span class="ver">v${PAGE_VERSION}</span></div>
     <div class="me"><div><b>${esc(me.name)}</b><small>${ms?'마스터 코드로 들어옴':'반 대표 코드로 들어옴'}</small></div><span class="tag ${ms?'ms':'ed'}">${ms?'모든 반 편집':me.key+' 편집 · 다른 반 보기'}</span><button id="out">나가기</button></div></header>
   <main><div class="tabs">${[['cls','반별 자세히'],['gal','반티 모아 보기'],['sum','선수 현황 표']].map(t=>`<button data-t="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('')}<button class="lnk" id="re">새로 고침</button></div>
   <div id="body"></div>${foot()}</main>`;
