@@ -1,4 +1,4 @@
-<!-- 파일명: rules.html | @version 1.0.1 -->
+<!-- 파일명: rules.html | @version 1.0.2 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <!--
   혜원 체육의 날 — 종목 설명 (학생 배부용, GitHub Pages)
-  @version 1.0.1
+  @version 1.0.2
+  [1.0.2] 종목 설명의 그림을 작게(96px) 이름 옆으로.
   [1.0.1] 종목 그림을 투명 배경 그대로(검은 테두리 깨짐 고침), 잘리지 않게 통째로 보이기.
   [1.0.0] 위에 종목 탭 5개(썸네일), 그 아래 «종목 설명 | 종목 시연 (3D)».
           설명 = 2025학년도 운영계획 «대회 요강» 문장(줄다리기 한 판은 3D와 같이 30초) + 올해 배점(앱스크립트 boot 의 evAll).
@@ -41,8 +42,9 @@ button{font-family:inherit}
 .seg{display:flex;margin:10px 16px 0;background:#e9ede9;border-radius:12px;padding:3px}
 .seg button{flex:1;height:38px;border:0;border-radius:10px;background:transparent;font-weight:800;font-size:14px;color:var(--muted);cursor:pointer}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.thumb{margin:12px 16px 0;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line);aspect-ratio:16/10}
-.thumb img{width:100%;height:100%;object-fit:contain;display:block;padding:8px}
+.dhw{display:flex;align-items:center;gap:14px;padding:14px 16px 0}.dhw .dh{padding:0;flex:1;min-width:0}
+.thumb{flex:none;width:96px;height:96px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block;padding:4px}
 .dh{padding:14px 16px 0}.dh h2{margin:0;font-size:24px;font-weight:900;letter-spacing:-.02em}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips span{font-size:12.5px;font-weight:800;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink2)}
@@ -83,7 +85,7 @@ button{font-family:inherit}
 </div></nav>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxLj-YCN1PJIQ5r4KnbaLyeCD997tRVkZoKJQ9Y-Fan75w4xx-4YJjUGsMZ-binoVeN/exec';
-const PAGE_VERSION='1.0.1',PAGE_DEPLOYED='2026-11-29 21:39';
+const PAGE_VERSION='1.0.2',PAGE_DEPLOYED='2026-11-29 21:46';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 종목 — 문장은 2025학년도 혜원 체육의날 운영계획 «대회 요강» 그대로(줄다리기 한 판 시간만 30초로) */
@@ -140,8 +142,8 @@ function draw(){
     <div class="seg"><button data-v="d" class="${sim?'':'on'}">종목 설명</button><button data-v="s" class="${sim?'on':''}">종목 시연 (3D)</button></div>`;
   let body;
   if(!sim){
-    body=`<div class="thumb"><img src="ev/${e.k}.webp" alt="${esc(e.n)}"></div>
-      <div class="dh"><h2>${esc(e.n)}</h2><div class="chips"><span>${esc(whoOf(e))}</span><span>${esc(e.fmt)}</span><span class="${e.g}">${GRP[e.g]}</span></div></div>
+    body=`<div class="dhw"><div class="thumb"><img src="ev/${e.k}.webp" alt="${esc(e.n)}"></div>
+      <div class="dh"><h2>${esc(e.n)}</h2><div class="chips"><span>${esc(whoOf(e))}</span><span>${esc(e.fmt)}</span><span class="${e.g}">${GRP[e.g]}</span></div></div></div>
       <div class="sect"><h3>등위별 배점</h3><div class="pts"><span><em>1위</em>${esc(p[0])}</span><span><em>2위</em>${esc(p[1])}</span><span><em>3위</em>${esc(p[2])}</span>${tail?`<span><em>그 외</em>${esc(p[3])}</span>`:`<span><em>4위</em>${esc(p[3])}</span><span><em>5위</em>${esc(p[4])}</span>`}</div></div>
       <div class="sect"><h3>경기 방법</h3><div class="plan"><div class="src">2025학년도 운영계획 «대회 요강» 기준</div><ul>${e.plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
       <button class="go3d" data-v="s">3D로 경기 미리 보기 <span>›</span></button>
