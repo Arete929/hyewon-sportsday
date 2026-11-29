@@ -1,4 +1,4 @@
-<!-- 파일명: teacher.html | @version 1.3.2 -->
+<!-- 파일명: teacher.html | @version 1.4.0 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <!--
   혜원 체육의 날 — 담임교사 학급 관리 (교사용, GitHub Pages)
-  @version 1.3.2
+  @version 1.4.0
+  [1.4.0] 반티 모아 보기: 기간이 끝난 학년은 반마다 자물쇠, 마감 뒤에 올린 반은 NEW + «마감 후 시각». 마스터 코드는 자물쇠로 마감 풀기·다시 잠그기, 사진 누르면 바꾸기/지우기(tUnlock·tBantiDel).
   [1.3.2] 반 대표 코드로는 학년 반티 기간에만 «사진 올리기» 단추(기간 밖이면 안내 글). 마스터 코드는 언제나.
   [1.3.1] 배경 그림(처음 화면과 같은 bg_wide·bg_tall, 흰 막).
   [1.3.0] 코드 입력을 OTP 칸 5개로 — 반 대표 코드는 다 채우면 바로 들어가기, 마스터 코드(4자리)는 반 선택과 상관없이 넣고 «들어가기». 틀리면 칸 비우기.
@@ -105,6 +106,13 @@ label.btn input{display:none}
 .gcap{display:flex;align-items:center;gap:6px;min-width:0}.gcap b{font-size:14px}.gcap small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gcap .tag{margin-left:auto}
 .gmeta{font-size:11px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gc .btn{height:28px;font-size:12px;justify-content:center}
+.gim{position:relative}.gim .gin{display:contents}.gim img{object-fit:contain;background:#f6f7f6}
+.new2{position:absolute;top:6px;left:6px;z-index:2;font-size:10.5px;font-weight:900;letter-spacing:.04em;color:#fff;background:#d63a48;border-radius:6px;padding:2px 6px}
+.lk2{position:absolute;top:6px;right:6px;z-index:2;min-width:28px;height:28px;padding:0 7px;border-radius:99px;border:0;background:rgba(23,33,27,.82);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:11px;font-weight:800}
+button.lk2{cursor:pointer}.lk2 svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.lk2.un{background:#fff;color:var(--ok);border:1.5px solid var(--ok)}.lk2 em{font-style:normal}
+.lt2{color:#d63a48}.glh small{display:block;font-size:10.5px;font-weight:700}
+.gch .pv{display:flex;gap:12px;align-items:center;margin-bottom:12px}.gch .pv img{width:80px;height:88px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#f6f7f6}.gch .pv b{display:block;font-size:16px}.gch .pv small{color:var(--muted);font-size:12.5px}
+.gch .acts{flex-wrap:wrap}.btn.dl{border-color:var(--danger);color:var(--danger)}
 /* 현황 표 */
 .sum{width:100%;border-collapse:collapse;font-size:13px}.sum th,.sum td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center}
 .sum th{font-size:12px;color:var(--muted2);font-weight:700}.sum td:first-child,.sum th:first-child{text-align:left;font-weight:800}
@@ -154,7 +162,7 @@ label.btn input{display:none}
 <div class="lb" id="lb"><b id="lbT"></b><button id="lbX">닫기</button><img id="lbI" alt=""></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxLj-YCN1PJIQ5r4KnbaLyeCD997tRVkZoKJQ9Y-Fan75w4xx-4YJjUGsMZ-binoVeN/exec';
-const PAGE_VERSION='1.3.2',PAGE_DEPLOYED='2026-11-29 23:10';
+const PAGE_VERSION='1.4.0',PAGE_DEPLOYED='2026-11-29 23:58';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function get(a,q){const r=await fetch(API+'?a='+a+(q?'&'+new URLSearchParams(q):''));return r.json();}
@@ -283,17 +291,53 @@ function vCls(){
 async function big(k,fid){$('#lbT').textContent=k+' 반티';$('#lbI').src=PH[fid+'w1000']||PH[fid+'w480']||'';$('#lb').classList.add('show');const u=await photo(fid,'w1000');if(u&&$('#lb').classList.contains('show'))$('#lbI').src=u;}
 $('#lbX').onclick=()=>$('#lb').classList.remove('show');$('#lb').onclick=e=>{if(e.target.id==='lb')$('#lb').classList.remove('show');};
 
+/* 반티 모아 보기 — 기간이 끝난 학년은 반마다 자물쇠, 마감 뒤에 올린 반은 NEW + «마감 후 시각».
+   마감 풀기·바꾸기·지우기는 마스터 코드(체육 선생님)만 */
+const LOCK_SVG='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+const UNLOCK_SVG='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 017.6-1.8"/></svg>';
+const isEnd=c=>(c.bWin||{}).state==='end',isLock=c=>isEnd(c)&&!c.unlocked;
+const isLate=c=>{const to=(c.bWin||{}).to,m=String(c.banti.t||'').match(/^(\d{4})\.(\d{2})\.(\d{2}) (\d{2}:\d{2})/);return !!(c.banti.fid&&to&&m&&(m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4])>=to);};
+const md2=t=>{const m=String(t||'').match(/^\d{4}\.(\d{2})\.(\d{2}) (\d{2}:\d{2})/);return m?(+m[1])+'/'+(+m[2])+' '+m[3]:'';};
 function vGal(){
-  const cs=S.d.classes,gs=[...new Set(cs.map(c=>c.key[0]))].sort(),n=cs.filter(c=>c.banti.fid).length;
-  $('#body').innerHTML=`<section class="panel"><div class="ph"><h3>반티 모아 보기</h3><span>${cs.length}개 반 · 올린 반 ${n}/${cs.length} · 사진을 누르면 크게 보여요</span></div>
-    <div class="galw">${gs.map(g=>`<b class="glh">${g}학년</b><div class="gal">${cs.filter(c=>c.key[0]===g).map(c=>`<div class="gc ${c.key===S.d.me.key?'mine':''}">
-      <div class="gim ${c.banti.fid?'':'none'}" data-g="${c.key}">${c.banti.fid?'':'아직 안 올렸어요'}</div>
+  const cs=S.d.classes,gs=[...new Set(cs.map(c=>c.key[0]))].sort(),n=cs.filter(c=>c.banti.fid).length,ms=S.d.me.role==='master';
+  const gst=g=>{const c=cs.find(x=>x.key[0]===g)||{};return ({open:'받는 중',soon:'예정',end:'마감'})[(c.bWin||{}).state]||'';};
+  $('#body').innerHTML=`<section class="panel"><div class="ph"><h3>반티 모아 보기</h3><span>${cs.length}개 반 · 올린 반 ${n}/${cs.length} · 자물쇠 = 기간이 끝나 잠김 · NEW = 마감 후에 올림${ms?' · 자물쇠를 누르면 마감을 풀 수 있어요':''}</span></div>
+    <div class="galw">${gs.map(g=>`<b class="glh">${g}학년<small>${gst(g)}</small></b><div class="gal">${cs.filter(c=>c.key[0]===g).map(c=>{const lk=isLock(c),late=isLate(c);
+      const lb=isEnd(c)?(ms?(lk?`<button class="lk2" data-lk="${c.key}" title="마감 풀기">${LOCK_SVG}</button>`:`<button class="lk2 un" data-lk="${c.key}" title="다시 잠그기">${UNLOCK_SVG}<em>마감 풂</em></button>`):(lk?`<span class="lk2">${LOCK_SVG}</span>`:'')):'';
+      return `<div class="gc ${c.key===S.d.me.key?'mine':''}">
+      <div class="gim ${c.banti.fid?'':'none'}" data-g="${c.key}"><span class="gin">${c.banti.fid?'':lk?'안 올림 · 잠김':'아직 안 올렸어요'}</span>${late?'<span class="new2">NEW</span>':''}${lb}</div>
       <div class="gcap"><b>${c.key}</b><small>${esc(c.teacher||'')}${c.teacher?' T':''}</small>${c.banti.fid?'<span class="tag ed">올림</span>':'<span class="tag ro">아직</span>'}</div>
-      <div class="gmeta">${c.banti.fid?esc(String(c.banti.t).slice(5,16))+(c.banti.by?' · '+esc(c.banti.by):''):'—'}</div>
-      ${c.edit&&c.bOk!==false?`<button class="btn line" data-go="${c.key}">${c.banti.fid?'사진 바꾸기':'사진 올리기'}</button>`:''}</div>`).join('')}</div>`).join('')}</div></section>`;
-  $('#body').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.go;S.tab='cls';S.pick=null;vMain();});
-  cs.filter(c=>c.banti.fid).forEach(c=>photo(c.banti.fid,'w480').then(u=>{const el=$(`.gim[data-g="${c.key}"]`);if(!el)return;if(u){el.innerHTML=`<img alt="${c.key} 반티" src="${u}">`;el.onclick=()=>big(c.key,c.banti.fid);}else el.textContent='불러오지 못했어요';}));
+      <div class="gmeta">${c.banti.fid?(late?`<b class="lt2">마감 후 ${esc(md2(c.banti.t))}</b>`:esc(String(c.banti.t).slice(5,16)))+(c.banti.by?' · '+esc(c.banti.by):''):'—'}</div>
+      ${!ms&&c.edit&&c.bOk!==false?`<button class="btn line" data-go="${c.key}">${c.banti.fid?'사진 바꾸기':'사진 올리기'}</button>`:''}</div>`;}).join('')}</div>`).join('')}</div></section>`;
+  const B=$('#body');
+  B.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.sel=b.dataset.go;S.tab='cls';S.pick=null;vMain();});
+  B.querySelectorAll('[data-lk]').forEach(b=>b.onclick=e=>{e.stopPropagation();gToggle(b.dataset.lk);});
+  B.querySelectorAll('.gim[data-g]').forEach(el=>el.onclick=()=>gTile(el.dataset.g));
+  cs.filter(c=>c.banti.fid).forEach(c=>photo(c.banti.fid,'w480').then(u=>{const el=$(`.gim[data-g="${c.key}"] .gin`);if(!el)return;el.innerHTML=u?`<img alt="${c.key} 반티" src="${u}">`:'불러오지 못했어요';}));
 }
+async function tPost(o,okMsg){try{const r=await post(Object.assign({key:S.auth.key,code:S.auth.code},o));if(!r.ok){await uiAlert(r.msg);return false;}S.d=r;if(okMsg)toast(okMsg);vMain();return true;}catch(e){uiAlert('연결이 안 돼요. 다시 해 주세요.');return false;}}
+async function gToggle(k){const c=C(k),on=isLock(c);
+  if(!await uiConfirm(on?`${k} 반티 마감을 풀까요?\n\n${k[0]}학년 올리기 기간이 끝나 잠겨 있어요. 마감을 풀면 이 반 사진을 바꾸거나 지울 수 있어요.`:`${k} 반티를 다시 잠글까요?`))return;
+  tPost({a:'tUnlock',cls:k,on},(on?'마감 풂 · ':'다시 잠금 · ')+k);}
+let gFile=null;
+function gPick(k){if(!gFile){gFile=document.createElement('input');gFile.type='file';gFile.accept='image/*';gFile.style.display='none';document.body.appendChild(gFile);}
+  gFile.value='';gFile.onchange=async()=>{const f=gFile.files[0];if(!f)return;toast('사진 올리는 중…');
+    try{const b64=await shrink(f);await tPost({a:'tBanti',cls:k,b64,mime:'image/jpeg'},'✅ '+k+' 반티 사진 저장됨');}catch(e){uiAlert(String(e.message||'올리지 못했어요.'));}};gFile.click();}
+async function gTile(k){const c=C(k),ms=S.d.me.role==='master';
+  if(!ms||isLock(c)){if(c.banti.fid)big(k,c.banti.fid);else if(ms)toast('잠겨 있어요 — 자물쇠를 눌러 마감을 풀어 주세요');return;}
+  if(!c.banti.fid){gPick(k);return;}
+  const v=await gChoice(c);
+  if(v==='change')gPick(k);
+  else if(v==='big')big(k,c.banti.fid);
+  else if(v==='del'){if(!await uiConfirm(`${k} 반티 사진을 지울까요?\n\n지운 사진은 드라이브 휴지통으로 가요.`))return;tPost({a:'tBantiDel',cls:k},'✅ '+k+' 반티 사진 지움');}
+}
+function gChoice(c){return new Promise(res=>{let o=$('#gCh');if(!o){o=document.createElement('div');o.id='gCh';o.className='ov';document.body.appendChild(o);}
+  o.innerHTML=`<div class="dlg gch"><div class="pv"><img alt="" src="${PH[c.banti.fid+'w480']||''}"><div><b>${esc(c.key)} 반티 사진</b><small>${esc(c.teacher?c.teacher+' 선생님 반 · ':'')}${esc(c.banti.t||'')}</small></div></div>
+    <p>이 사진을 어떻게 할까요?</p><div class="acts"><button class="lnk" data-v="big" style="margin-right:auto">크게 보기</button><button class="btn line" data-v="">취소</button><button class="btn line dl" data-v="del">사진 지우기</button><button class="btn" data-v="change">사진 바꾸기</button></div></div>`;
+  o.classList.add('show');
+  const end=v=>{o.classList.remove('show');document.removeEventListener('keydown',kd);res(v);};
+  const kd=e=>{if(e.key==='Escape')end('');};document.addEventListener('keydown',kd);
+  o.onclick=e=>{if(e.target===o)end('');const b=e.target.closest('[data-v]');if(b)end(b.dataset.v);};});}
 function vSum(){
   const evs=S.d.events;
   $('#body').innerHTML=`<section class="panel"><div class="ph"><h3>종목별 선수 현황</h3><span>줄을 누르면 그 반을 열어요 · 초록=다 채움, 주황=채우는 중</span></div><div style="overflow-x:auto"><table class="sum">
